@@ -1,0 +1,21 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+
+cache:
+  - key: gradle-{{ arch }}-{{ checksum "gradle/libs.versions.toml" }}
+    restore_keys: ["gradle-{{ arch }}-"]
+    paths: [.cache/gradle/caches/modules-2, .cache/gradle/wrapper]
+
+steps:
+  - name: build
+    image: ghcr.io/cirruslabs/android-sdk:36
+    environment:
+      GRADLE_USER_HOME: ${CI_WORKSPACE}/.cache/gradle
+    commands:
+      - "./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs='-Xmx2g -XX:MaxMetaspaceSize=768m' -Pkotlin.compiler.execution.strategy=in-process assembleDebug"
+      - "./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs='-Xmx2g -XX:MaxMetaspaceSize=768m' -Pkotlin.compiler.execution.strategy=in-process testDebugUnitTest --continue"
+      - "./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs='-Xmx2g -XX:MaxMetaspaceSize=768m' -Pkotlin.compiler.execution.strategy=in-process lintDebug"
+      - "./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs='-Xmx2g -XX:MaxMetaspaceSize=768m' -Pkotlin.compiler.execution.strategy=in-process koverXmlReport"
+      - "./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs='-Xmx2g -XX:MaxMetaspaceSize=768m' -Pkotlin.compiler.execution.strategy=in-process assembleRelease"
