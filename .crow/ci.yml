@@ -1,3 +1,7 @@
+# Android builds need the bigger agent (phobos).
+labels:
+  android: "true"
+
 when:
   - event: pull_request
   - event: push
